@@ -1,4 +1,6 @@
+
 package com.ecohub.ecohubbac.service.impl;
+
 import com.ecohub.ecohubbac.dto.ProjectDetailResponseDTO;
 import com.ecohub.ecohubbac.dto.ProjectResponseDTO;
 import com.ecohub.ecohubbac.entity.Category;
@@ -8,15 +10,17 @@ import com.ecohub.ecohubbac.repository.ProjectRepository;
 import com.ecohub.ecohubbac.service.FileService;
 import com.ecohub.ecohubbac.service.ProjectService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
@@ -25,57 +29,99 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public List<ProjectResponseDTO> getProjectsByCategory(String categoryName) {
-        List<Project> projects;
 
-        if (categoryName == null || categoryName.equalsIgnoreCase("Hamısı") || categoryName.isBlank()) {
-            projects = projectRepository.findAll();
-        } else {
-            projects = projectRepository.findByCategoryName(categoryName);
+        List<Project> projects = projectRepository.findAll(
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+
+        if (categoryName != null &&
+                !categoryName.isBlank() &&
+                !categoryName.equalsIgnoreCase("Hamısı") &&
+                !categoryName.equalsIgnoreCase("All")) {
+
+            projects = projects.stream()
+                    .filter(project -> project.getCategory() != null &&
+                            (project.getCategory().getName()
+                                    .equalsIgnoreCase(categoryName) ||
+                                    (project.getCategory().getNameEn() != null &&
+                                            project.getCategory().getNameEn()
+                                                    .equalsIgnoreCase(categoryName))))
+                    .collect(Collectors.toList());
         }
 
-        return projects.stream().map(project -> new ProjectResponseDTO(
-                project.getId(),
-                project.getCategory() != null ? project.getCategory().getName() : "",
-                project.getTitle(),
-                project.getDescription(),
-                project.getImageUrl()
-        )).collect(Collectors.toList());
+        return projects.stream()
+                .map(project -> new ProjectResponseDTO(
+                        project.getId(),
+                        project.getCategory() != null
+                                ? project.getCategory().getName() : "",
+                        project.getCategory() != null
+                                ? project.getCategory().getNameEn() : "",
+                        project.getTitle(),
+                        project.getTitleEn(),
+                        project.getDescription(),
+                        project.getDescriptionEn(),
+                        project.getImageUrl()
+                ))
+                .collect(Collectors.toList());
     }
 
     @Override
-    public ProjectDetailResponseDTO getProjectById(Long id) { // String -> Long
+    public ProjectDetailResponseDTO getProjectById(Long id) {
+
         Project project = projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Layihə tapılmadı: " + id));
+                .orElseThrow(() ->
+                        new RuntimeException("Layihə tapılmadı: " + id));
 
         return new ProjectDetailResponseDTO(
                 project.getId(),
-                project.getCategory() != null ? project.getCategory().getName() : "",
+                project.getCategory() != null
+                        ? project.getCategory().getName() : "",
+                project.getCategory() != null
+                        ? project.getCategory().getNameEn() : "",
                 project.getTitle(),
+                project.getTitleEn(),
                 project.getSubtitle(),
+                project.getSubtitleEn(),
                 project.getImageUrl(),
                 project.getDescription(),
+                project.getDescriptionEn(),
                 project.getMission(),
-                project.getActivities()
+                project.getMissionEn(),
+                project.getActivities(),
+                project.getActivitiesEn()
         );
     }
 
     @Override
     public List<String> getAllCategories() {
-        List<Category> categories = categoryRepository.findAll();
-        List<String> categoryNames = categories.stream().map(Category::getName).collect(Collectors.toList());
+
+        List<Category> categories = categoryRepository.findAll(
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+
+        List<String> categoryNames = categories.stream()
+                .map(Category::getName)
+                .collect(Collectors.toList());
+
         categoryNames.add(0, "Hamısı");
+
         return categoryNames;
     }
 
     @Override
     public Project createProject(Project project, MultipartFile file) {
-        if (project.getCategory() != null && project.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(project.getCategory().getId())
-                    .orElseThrow(() -> new RuntimeException("Kateqoriya tapılmadı"));
+
+        if (project.getCategory() != null &&
+                project.getCategory().getId() != null) {
+
+            Category category = categoryRepository
+                    .findById(project.getCategory().getId())
+                    .orElseThrow(() ->
+                            new RuntimeException("Kateqoriya tapılmadı"));
+
             project.setCategory(category);
         }
 
-        // Əgər şəkil yüklənibsə:
         if (file != null && !file.isEmpty()) {
             String imageUrl = fileService.uploadFile(file);
             project.setImageUrl(imageUrl);
@@ -85,18 +131,31 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public Project updateProject(Long id, Project projectDetails, MultipartFile file) {
-        // 🟢 String.valueOf(id) silindi, birbaşa id ötürüldü
+    public Project updateProject(
+            Long id,
+            Project projectDetails,
+            MultipartFile file
+    ) {
+
         Project existingProject = projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Layihə tapılmadı: " + id));
+                .orElseThrow(() ->
+                        new RuntimeException("Layihə tapılmadı: " + id));
 
         existingProject.setTitle(projectDetails.getTitle());
-        existingProject.setSubtitle(projectDetails.getSubtitle());
-        existingProject.setDescription(projectDetails.getDescription());
-        existingProject.setMission(projectDetails.getMission());
-        existingProject.setActivities(projectDetails.getActivities());
+        existingProject.setTitleEn(projectDetails.getTitleEn());
 
-        // Əgər istifadəçi yeni şəkil yükləyibsə:
+        existingProject.setSubtitle(projectDetails.getSubtitle());
+        existingProject.setSubtitleEn(projectDetails.getSubtitleEn());
+
+        existingProject.setDescription(projectDetails.getDescription());
+        existingProject.setDescriptionEn(projectDetails.getDescriptionEn());
+
+        existingProject.setMission(projectDetails.getMission());
+        existingProject.setMissionEn(projectDetails.getMissionEn());
+
+        existingProject.setActivities(projectDetails.getActivities());
+        existingProject.setActivitiesEn(projectDetails.getActivitiesEn());
+
         if (file != null && !file.isEmpty()) {
             String imageUrl = fileService.uploadFile(file);
             existingProject.setImageUrl(imageUrl);
@@ -104,43 +163,50 @@ public class ProjectServiceImpl implements ProjectService {
             existingProject.setImageUrl(projectDetails.getImageUrl());
         }
 
-        // Kateqoriya yoxlanışı
-        if (projectDetails.getCategory() != null && projectDetails.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(projectDetails.getCategory().getId())
-                    .orElseThrow(() -> new RuntimeException("Kateqoriya tapılmadı"));
+        if (projectDetails.getCategory() != null &&
+                projectDetails.getCategory().getId() != null) {
+
+            Category category = categoryRepository
+                    .findById(projectDetails.getCategory().getId())
+                    .orElseThrow(() ->
+                            new RuntimeException("Kateqoriya tapılmadı"));
+
             existingProject.setCategory(category);
         }
 
         return projectRepository.save(existingProject);
     }
+
     @Override
-    public void deleteProject(Long id) { // String -> Long
+    public void deleteProject(Long id) {
+
         Project project = projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Layihə tapılmadı: " + id));
+                .orElseThrow(() ->
+                        new RuntimeException("Layihə tapılmadı: " + id));
+
         projectRepository.delete(project);
     }
 
+    @Override
     public List<ProjectResponseDTO> getAllProjects() {
-        List<Project> projects = projectRepository.findAll();
 
-        List<ProjectResponseDTO> dtoList = new ArrayList<>();
-        for (Project project : projects) {
-            ProjectResponseDTO dto = new ProjectResponseDTO();
-            // Əgər ProjectResponseDTO-da setter `setId` adlanırsa, onu işlədin:
-            dto.setId(project.getId());
+        List<Project> projects = projectRepository.findAll(
+                Sort.by(Sort.Direction.ASC, "id")
+        );
 
-            dto.setTitle(project.getTitle());
-            dto.setDescription(project.getDescription());
-
-            if (project.getCategory() != null) {
-                dto.setCategory(project.getCategory().getName());
-            }
-
-            dto.setImage(project.getImageUrl());
-
-            dtoList.add(dto);
-        }
-
-        return dtoList;
+        return projects.stream()
+                .map(project -> new ProjectResponseDTO(
+                        project.getId(),
+                        project.getCategory() != null
+                                ? project.getCategory().getName() : "",
+                        project.getCategory() != null
+                                ? project.getCategory().getNameEn() : "",
+                        project.getTitle(),
+                        project.getTitleEn(),
+                        project.getDescription(),
+                        project.getDescriptionEn(),
+                        project.getImageUrl()
+                ))
+                .collect(Collectors.toList());
     }
 }

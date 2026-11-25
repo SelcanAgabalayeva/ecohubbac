@@ -1,4 +1,6 @@
+
 package com.ecohub.ecohubbac.service;
+
 import com.ecohub.ecohubbac.dto.CertificateStatsDTO;
 import com.ecohub.ecohubbac.dto.VolunteerRequestDTO;
 import com.ecohub.ecohubbac.dto.VolunteerResponseDTO;
@@ -39,6 +41,6 @@ public interface VolunteerService {
 
     VolunteerResponseDTO updateVolunteerActivity(Long id, boolean active);
 
-    // Könüllü müraciətinin statusunu dəyişmək
     VolunteerResponseDTO updateVolunteerStatus(Long id, String status);
+    VolunteerResponseDTO updateVolunteerTeamLeader(Long id, boolean isTeamLeader);
 }

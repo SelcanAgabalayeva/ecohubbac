@@ -1,3 +1,4 @@
+
 package com.ecohub.ecohubbac.service.impl;
 
 import com.ecohub.ecohubbac.dto.CertificateStatsDTO;
@@ -9,7 +10,9 @@ import com.ecohub.ecohubbac.entity.Volunteer;
 import com.ecohub.ecohubbac.repository.TeamRepository;
 import com.ecohub.ecohubbac.repository.VolunteerRepository;
 import com.ecohub.ecohubbac.service.VolunteerService;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,7 +25,6 @@ public class VolunteerServiceImpl implements VolunteerService {
     private final VolunteerRepository volunteerRepository;
     private final TeamRepository teamRepository;
 
-    // Public formdan yeni müraciət
     @Override
     public void createVolunteerApplication(VolunteerRequestDTO requestDTO) {
         Volunteer volunteer = new Volunteer();
@@ -41,7 +43,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         volunteer.setEducationOther(requestDTO.getEducationOther());
         volunteer.setInstitution(requestDTO.getInstitution());
         volunteer.setSpecialty(requestDTO.getSpecialty());
-
         volunteer.setLanguages(requestDTO.getLanguages());
         volunteer.setComputerSkills(requestDTO.getComputerSkills());
         volunteer.setCanva(requestDTO.getCanva());
@@ -56,11 +57,11 @@ public class VolunteerServiceImpl implements VolunteerService {
 
         volunteer.setStatus("Yeni");
         volunteer.setActive(false);
+        volunteer.setTeamLeader(false);
 
         volunteerRepository.save(volunteer);
     }
 
-    // Yalnız qəbul edilmiş könüllülər
     @Override
     public List<VolunteerResponseDTO> getAllVolunteers() {
         return volunteerRepository.findByStatus("Qəbul edildi")
@@ -69,7 +70,6 @@ public class VolunteerServiceImpl implements VolunteerService {
                 .collect(Collectors.toList());
     }
 
-    // Bütün müraciətlər
     @Override
     public List<VolunteerResponseDTO> getAllApplications() {
         return volunteerRepository.findAll()
@@ -78,7 +78,6 @@ public class VolunteerServiceImpl implements VolunteerService {
                 .collect(Collectors.toList());
     }
 
-    // ID-yə görə könüllü
     @Override
     public VolunteerResponseDTO getVolunteerById(Long id) {
         Volunteer volunteer = volunteerRepository.findById(id)
@@ -88,7 +87,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         return mapToDto(volunteer);
     }
 
-    // Admin panelindən yeni könüllü yarat
     @Override
     public VolunteerResponseDTO createVolunteer(VolunteerRequestDTO dto) {
         Volunteer volunteer = new Volunteer();
@@ -98,7 +96,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         return mapToDto(volunteerRepository.save(volunteer));
     }
 
-    // Könüllü məlumatlarını yenilə
     @Override
     public VolunteerResponseDTO updateVolunteer(Long id, VolunteerRequestDTO dto) {
         Volunteer volunteer = volunteerRepository.findById(id)
@@ -110,7 +107,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         return mapToDto(volunteerRepository.save(volunteer));
     }
 
-    // Könüllünü sil
     @Override
     public void deleteVolunteer(Long id) {
         Volunteer volunteer = volunteerRepository.findById(id)
@@ -120,7 +116,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         volunteerRepository.delete(volunteer);
     }
 
-    // Komanda yarat
     @Override
     public Team createTeam(String teamName) {
         if (teamName == null || teamName.isBlank()) {
@@ -133,13 +128,11 @@ public class VolunteerServiceImpl implements VolunteerService {
         return teamRepository.save(team);
     }
 
-    // Bütün komandalar
     @Override
     public List<Team> getAllTeams() {
         return teamRepository.findAll();
     }
 
-    // Aktiv könüllülərin sayı
     public long getActiveVolunteersCount() {
         return volunteerRepository.findAll()
                 .stream()
@@ -147,12 +140,10 @@ public class VolunteerServiceImpl implements VolunteerService {
                 .count();
     }
 
-    // Komandaların sayı
     public long getTotalTeamsCount() {
         return teamRepository.count();
     }
 
-    // Sertifikat gözləyənlərin sayı
     public long getCertificatePendingCount() {
         return volunteerRepository.findAll()
                 .stream()
@@ -160,7 +151,6 @@ public class VolunteerServiceImpl implements VolunteerService {
                 .count();
     }
 
-    // Könüllü statusunu dəyiş
     @Override
     public VolunteerResponseDTO updateVolunteerStatus(Long id, String status) {
         Volunteer volunteer = volunteerRepository.findById(id)
@@ -183,18 +173,11 @@ public class VolunteerServiceImpl implements VolunteerService {
         }
 
         volunteer.setStatus(status);
-
-        // Yalnız qəbul ediləndə aktiv könüllü olur
-        if ("Qəbul edildi".equals(status)) {
-            volunteer.setActive(true);
-        } else {
-            volunteer.setActive(false);
-        }
+        volunteer.setActive("Qəbul edildi".equals(status));
 
         return mapToDto(volunteerRepository.save(volunteer));
     }
 
-    // DTO-dan entity-yə məlumat köçür
     private void updateEntityFromDto(Volunteer volunteer, VolunteerRequestDTO dto) {
         volunteer.setFirstName(dto.getFirstName());
         volunteer.setLastName(dto.getLastName());
@@ -231,7 +214,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         volunteer.setActive(dto.isActive());
         volunteer.setCertificateIssued(dto.isCertificateIssued());
 
-        // Komanda təyinatı
         if (dto.getTeamId() != null) {
             Team team = teamRepository.findById(dto.getTeamId())
                     .orElseThrow(() ->
@@ -243,51 +225,46 @@ public class VolunteerServiceImpl implements VolunteerService {
         }
     }
 
-    // Entity-dən Response DTO-ya məlumat köçür
-    private VolunteerResponseDTO mapToDto(Volunteer v) {
-        VolunteerResponseDTO dto = new VolunteerResponseDTO();
+    @Override
+    public VolunteerResponseDTO assignVolunteerToTeam(Long volunteerId, Long teamId) {
+        Volunteer volunteer = volunteerRepository.findById(volunteerId)
+                .orElseThrow(() ->
+                        new RuntimeException("Könüllü tapılmadı"));
 
-        dto.setId(v.getId());
-        dto.setFirstName(v.getFirstName());
-        dto.setLastName(v.getLastName());
-        dto.setFatherName(v.getFatherName());
-        dto.setGender(v.getGender());
-        dto.setBirthDate(v.getBirthDate());
-        dto.setEmail(v.getEmail());
-        dto.setPhone(v.getPhone());
-        dto.setAddress(v.getAddress());
-        dto.setCitizenship(v.getCitizenship());
-        dto.setCitizenshipOther(v.getCitizenshipOther());
-        dto.setEducation(v.getEducation());
-        dto.setEducationOther(v.getEducationOther());
-        dto.setInstitution(v.getInstitution());
-        dto.setSpecialty(v.getSpecialty());
-        dto.setLanguages(v.getLanguages());
-        dto.setComputerSkills(v.getComputerSkills());
-        dto.setCanva(v.getCanva());
-        dto.setInterests(v.getInterests());
-        dto.setInterestOther(v.getInterestOther());
-        dto.setExperience(v.getExperience());
-        dto.setExpectations(v.getExpectations());
-        dto.setInstagram(v.getInstagram());
-        dto.setFacebook(v.getFacebook());
-        dto.setLinkedin(v.getLinkedin());
-        dto.setExtraNotes(v.getExtraNotes());
-        dto.setStatus(v.getStatus());
-        dto.setAdmissionDate(v.getAdmissionDate());
-        dto.setEndDate(v.getEndDate());
-        dto.setActive(v.isActive());
-        dto.setCertificateIssued(v.isCertificateIssued());
+        Team team = teamRepository.findById(teamId)
+                .orElseThrow(() ->
+                        new RuntimeException("Komanda tapılmadı"));
 
-        if (v.getTeam() != null) {
-            dto.setTeamId(v.getTeam().getId());
-            dto.setTeamName(v.getTeam().getName());
-        }
+        volunteer.setTeam(team);
 
-        return dto;
+        return mapToDto(volunteerRepository.save(volunteer));
     }
 
-    // Dashboard statistikası
+    @Override
+    public VolunteerResponseDTO updateVolunteerActivity(Long volunteerId, boolean active) {
+        Volunteer volunteer = volunteerRepository.findById(volunteerId)
+                .orElseThrow(() ->
+                        new RuntimeException("Könüllü tapılmadı"));
+
+        volunteer.setActive(active);
+
+        return mapToDto(volunteerRepository.save(volunteer));
+    }
+
+    @Override
+    public VolunteerResponseDTO updateVolunteerTeamLeader(
+            Long volunteerId,
+            boolean isTeamLeader
+    ) {
+        Volunteer volunteer = volunteerRepository.findById(volunteerId)
+                .orElseThrow(() ->
+                        new RuntimeException("Könüllü tapılmadı: ID " + volunteerId));
+
+        volunteer.setTeamLeader(isTeamLeader);
+
+        return mapToDto(volunteerRepository.save(volunteer));
+    }
+
     @Override
     public VolunteerStatsDTO getVolunteerDashboardStats() {
         long activeCount =
@@ -298,7 +275,6 @@ public class VolunteerServiceImpl implements VolunteerService {
         return new VolunteerStatsDTO(activeCount, teamsCount);
     }
 
-    // Sertifikat statistikası
     @Override
     public CertificateStatsDTO getCertificateStats() {
         long pending =
@@ -310,12 +286,11 @@ public class VolunteerServiceImpl implements VolunteerService {
         return new CertificateStatsDTO(pending, issued);
     }
 
-    // Müraciətləri axtarış və statusa görə filtrlə
     @Override
     public List<VolunteerResponseDTO> getFilteredApplications(
             String search,
-            String status) {
-
+            String status
+    ) {
         List<Volunteer> volunteers = volunteerRepository.findAll();
 
         if (status != null
@@ -350,7 +325,6 @@ public class VolunteerServiceImpl implements VolunteerService {
                 .collect(Collectors.toList());
     }
 
-    // Sertifikat ver
     @Override
     public VolunteerResponseDTO issueCertificate(Long id) {
         Volunteer volunteer = volunteerRepository.findById(id)
@@ -359,42 +333,51 @@ public class VolunteerServiceImpl implements VolunteerService {
 
         volunteer.setCertificateIssued(true);
 
-        Volunteer saved = volunteerRepository.save(volunteer);
-
-        return mapToDto(saved);
-    }
-
-    // Könüllünü komandaya təyin et
-    @Override
-    public VolunteerResponseDTO assignVolunteerToTeam(
-            Long volunteerId,
-            Long teamId) {
-
-        Volunteer volunteer = volunteerRepository.findById(volunteerId)
-                .orElseThrow(() ->
-                        new RuntimeException("Könüllü tapılmadı"));
-
-        Team team = teamRepository.findById(teamId)
-                .orElseThrow(() ->
-                        new RuntimeException("Komanda tapılmadı"));
-
-        volunteer.setTeam(team);
-
         return mapToDto(volunteerRepository.save(volunteer));
     }
 
-    // Könüllünün aktivliyini dəyiş
-    @Override
-    public VolunteerResponseDTO updateVolunteerActivity(
-            Long volunteerId,
-            boolean active) {
+    private VolunteerResponseDTO mapToDto(Volunteer v) {
+        VolunteerResponseDTO dto = new VolunteerResponseDTO();
 
-        Volunteer volunteer = volunteerRepository.findById(volunteerId)
-                .orElseThrow(() ->
-                        new RuntimeException("Könüllü tapılmadı"));
+        dto.setId(v.getId());
+        dto.setFirstName(v.getFirstName());
+        dto.setLastName(v.getLastName());
+        dto.setFatherName(v.getFatherName());
+        dto.setGender(v.getGender());
+        dto.setBirthDate(v.getBirthDate());
+        dto.setEmail(v.getEmail());
+        dto.setPhone(v.getPhone());
+        dto.setAddress(v.getAddress());
+        dto.setCitizenship(v.getCitizenship());
+        dto.setCitizenshipOther(v.getCitizenshipOther());
+        dto.setEducation(v.getEducation());
+        dto.setEducationOther(v.getEducationOther());
+        dto.setInstitution(v.getInstitution());
+        dto.setSpecialty(v.getSpecialty());
+        dto.setLanguages(v.getLanguages());
+        dto.setComputerSkills(v.getComputerSkills());
+        dto.setCanva(v.getCanva());
+        dto.setInterests(v.getInterests());
+        dto.setInterestOther(v.getInterestOther());
+        dto.setExperience(v.getExperience());
+        dto.setExpectations(v.getExpectations());
+        dto.setInstagram(v.getInstagram());
+        dto.setFacebook(v.getFacebook());
+        dto.setLinkedin(v.getLinkedin());
+        dto.setExtraNotes(v.getExtraNotes());
+        dto.setStatus(v.getStatus());
+        dto.setCreatedAt(v.getCreatedAt());
+        dto.setAdmissionDate(v.getAdmissionDate());
+        dto.setEndDate(v.getEndDate());
+        dto.setActive(v.isActive());
+        dto.setCertificateIssued(v.isCertificateIssued());
+        dto.setTeamLeader(v.isTeamLeader());
 
-        volunteer.setActive(active);
+        if (v.getTeam() != null) {
+            dto.setTeamId(v.getTeam().getId());
+            dto.setTeamName(v.getTeam().getName());
+        }
 
-        return mapToDto(volunteerRepository.save(volunteer));
+        return dto;
     }
 }

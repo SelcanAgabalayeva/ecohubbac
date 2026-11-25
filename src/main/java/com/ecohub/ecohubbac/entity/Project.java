@@ -1,3 +1,4 @@
+
 package com.ecohub.ecohubbac.entity;
 
 import jakarta.persistence.*;
@@ -12,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Project {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -19,13 +21,23 @@ public class Project {
     @Column(nullable = false)
     private String title;
 
+    private String titleEn;
+
     private String subtitle;
+
+    private String subtitleEn;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(columnDefinition = "TEXT")
+    private String descriptionEn;
+
+    @Column(columnDefinition = "TEXT")
     private String mission;
+
+    @Column(columnDefinition = "TEXT")
+    private String missionEn;
 
     @Column(name = "image_url")
     private String imageUrl;
@@ -35,7 +47,18 @@ public class Project {
     private Category category;
 
     @ElementCollection
-    @CollectionTable(name = "project_activities", joinColumns = @JoinColumn(name = "project_id"))
+    @CollectionTable(
+            name = "project_activities",
+            joinColumns = @JoinColumn(name = "project_id")
+    )
     @Column(name = "activity")
     private List<String> activities;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "project_activities_en",
+            joinColumns = @JoinColumn(name = "project_id")
+    )
+    @Column(name = "activity")
+    private List<String> activitiesEn;
 }

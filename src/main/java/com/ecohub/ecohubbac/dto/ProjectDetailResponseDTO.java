@@ -1,3 +1,4 @@
+
 package com.ecohub.ecohubbac.dto;
 
 import lombok.AllArgsConstructor;
@@ -10,11 +11,17 @@ import java.util.List;
 @AllArgsConstructor
 public class ProjectDetailResponseDTO {
     private Long id;
-    private String category;
-    private String title;
-    private String subtitle;
+    private String categoryAz;
+    private String categoryEn;
+    private String titleAz;
+    private String titleEn;
+    private String subtitleAz;
+    private String subtitleEn;
     private String image;
-    private String description;
-    private String mission;
-    private List<String> activities;
+    private String descriptionAz;
+    private String descriptionEn;
+    private String missionAz;
+    private String missionEn;
+    private List<String> activitiesAz;
+    private List<String> activitiesEn;
 }

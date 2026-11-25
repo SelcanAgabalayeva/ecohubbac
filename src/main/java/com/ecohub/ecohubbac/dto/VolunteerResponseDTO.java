@@ -1,3 +1,4 @@
+
 package com.ecohub.ecohubbac.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;

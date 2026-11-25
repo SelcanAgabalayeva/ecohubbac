@@ -1,7 +1,8 @@
+
 package com.ecohub.ecohubbac.controller;
+
 import com.ecohub.ecohubbac.dto.ProjectDetailResponseDTO;
 import com.ecohub.ecohubbac.dto.ProjectResponseDTO;
-import com.ecohub.ecohubbac.entity.Project;
 import com.ecohub.ecohubbac.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -11,16 +12,18 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
-@CrossOrigin(origins = "*") // React bağlantısı üçün CORS
+@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class ProjectController {
 
     private final ProjectService projectService;
+
     @GetMapping("/all")
     public ResponseEntity<List<ProjectResponseDTO>> getAllProjects() {
         List<ProjectResponseDTO> projects = projectService.getAllProjects();
         return ResponseEntity.ok(projects);
     }
+
     @GetMapping
     public ResponseEntity<List<ProjectResponseDTO>> getProjects(
             @RequestParam(required = false, defaultValue = "Hamısı") String category) {
@@ -28,7 +31,8 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjectDetailResponseDTO> getProjectById(@PathVariable Long id) {
+    public ResponseEntity<ProjectDetailResponseDTO> getProjectById(
+            @PathVariable Long id) {
         return ResponseEntity.ok(projectService.getProjectById(id));
     }
 
@@ -36,6 +40,4 @@ public class ProjectController {
     public ResponseEntity<List<String>> getAllCategories() {
         return ResponseEntity.ok(projectService.getAllCategories());
     }
-
-
 }

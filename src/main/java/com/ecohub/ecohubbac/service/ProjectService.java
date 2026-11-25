@@ -10,15 +10,15 @@ import java.util.List;
 public interface ProjectService {
     List<ProjectResponseDTO> getProjectsByCategory(String category);
 
-    ProjectDetailResponseDTO getProjectById(Long id); // String -> Long
+    ProjectDetailResponseDTO getProjectById(Long id);
 
     List<String> getAllCategories();
 
     Project createProject(Project project, MultipartFile file);
 
-    Project updateProject(Long id, Project projectDetails, MultipartFile file); // String -> Long
+    Project updateProject(Long id, Project projectDetails, MultipartFile file);
 
-    void deleteProject(Long id); // String -> Long
+    void deleteProject(Long id);
 
     List<ProjectResponseDTO> getAllProjects();
 }

@@ -1,3 +1,4 @@
+
 package com.ecohub.ecohubbac.controller.dashboard;
 
 import com.ecohub.ecohubbac.dto.CertificateStatsDTO;
@@ -6,7 +7,9 @@ import com.ecohub.ecohubbac.dto.VolunteerResponseDTO;
 import com.ecohub.ecohubbac.dto.VolunteerStatsDTO;
 import com.ecohub.ecohubbac.entity.Team;
 import com.ecohub.ecohubbac.service.VolunteerService;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,13 +24,11 @@ public class VolunteerAdminController {
 
     private final VolunteerService volunteerService;
 
-    // Bütün qəbul edilmiş könüllülər
     @GetMapping
     public ResponseEntity<List<VolunteerResponseDTO>> getAllVolunteers() {
         return ResponseEntity.ok(volunteerService.getAllVolunteers());
     }
 
-    // Bütün müraciətlər və filtrləmə
     @GetMapping("/applications")
     public ResponseEntity<List<VolunteerResponseDTO>> getApplications(
             @RequestParam(required = false) String search,
@@ -38,7 +39,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // ID-yə görə könüllü və ya müraciət
     @GetMapping("/{id}")
     public ResponseEntity<VolunteerResponseDTO> getVolunteerById(
             @PathVariable Long id) {
@@ -48,7 +48,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Yeni könüllü yarat
     @PostMapping
     public ResponseEntity<VolunteerResponseDTO> createVolunteer(
             @RequestBody VolunteerRequestDTO requestDTO) {
@@ -58,7 +57,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Könüllü məlumatlarını yenilə
     @PutMapping("/{id}")
     public ResponseEntity<VolunteerResponseDTO> updateVolunteer(
             @PathVariable Long id,
@@ -69,7 +67,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Könüllünü sil
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteVolunteer(
             @PathVariable Long id) {
@@ -81,7 +78,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Könüllünün statusunu dəyiş
     @PatchMapping("/{id}/status")
     public ResponseEntity<VolunteerResponseDTO> updateVolunteerStatus(
             @PathVariable Long id,
@@ -92,7 +88,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Könüllünü komandaya təyin et
     @PutMapping("/{id}/team")
     public ResponseEntity<VolunteerResponseDTO> assignVolunteerToTeam(
             @PathVariable Long id,
@@ -103,7 +98,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Könüllünün aktivliyini dəyiş
     @PatchMapping("/{id}/activity")
     public ResponseEntity<VolunteerResponseDTO> updateVolunteerActivity(
             @PathVariable Long id,
@@ -114,7 +108,16 @@ public class VolunteerAdminController {
         );
     }
 
-    // Komandalar
+    @PatchMapping("/{id}/team-leader")
+    public ResponseEntity<VolunteerResponseDTO> updateVolunteerTeamLeader(
+            @PathVariable Long id,
+            @RequestParam boolean isTeamLeader) {
+
+        return ResponseEntity.ok(
+                volunteerService.updateVolunteerTeamLeader(id, isTeamLeader)
+        );
+    }
+
     @GetMapping("/teams")
     public ResponseEntity<List<Team>> getAllTeams() {
         return ResponseEntity.ok(volunteerService.getAllTeams());
@@ -131,7 +134,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Dashboard statistikası
     @GetMapping("/stats")
     public ResponseEntity<VolunteerStatsDTO> getDashboardStats() {
         return ResponseEntity.ok(
@@ -139,13 +141,11 @@ public class VolunteerAdminController {
         );
     }
 
-    // Sertifikat siyahısı
     @GetMapping("/certificates/list")
     public ResponseEntity<List<VolunteerResponseDTO>> getAllVolunteersForCertificates() {
         return ResponseEntity.ok(volunteerService.getAllVolunteers());
     }
 
-    // Sertifikat statistikası
     @GetMapping("/certificates/stats")
     public ResponseEntity<CertificateStatsDTO> getCertificateStats() {
         return ResponseEntity.ok(
@@ -153,7 +153,6 @@ public class VolunteerAdminController {
         );
     }
 
-    // Sertifikat ver
     @PutMapping("/{id}/issue-certificate")
     public ResponseEntity<VolunteerResponseDTO> issueCertificate(
             @PathVariable Long id) {
