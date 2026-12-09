@@ -42,7 +42,9 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173",
-                        "https://ecohub-frontend-topaz.vercel.app"
+                        "https://ecohub-frontend-topaz.vercel.app",
+                        "https://ecohub.az",
+                        "https://www.ecohub.az"
                 )
         );
 
@@ -171,4 +173,5 @@ public class SecurityConfig {
 
         return config.getAuthenticationManager();
     }
+
 }
