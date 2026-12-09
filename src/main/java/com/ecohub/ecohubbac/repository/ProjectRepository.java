@@ -10,6 +10,15 @@ import java.util.List;
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
 
-    @Query("SELECT p FROM Project p WHERE p.category.name = :categoryName")
-    List<Project> findByCategoryName(@Param("categoryName") String categoryName);
+    List<Project> findAllByOrderByCreatedAtDesc();
+
+    @Query("""
+        SELECT p
+        FROM Project p
+        WHERE p.category.name = :categoryName
+        ORDER BY p.createdAt DESC
+    """)
+    List<Project> findByCategoryNameOrderByCreatedAtDesc(
+            @Param("categoryName") String categoryName
+    );
 }

@@ -27,11 +27,13 @@ public class ProjectServiceImpl implements ProjectService {
     private final CategoryRepository categoryRepository;
     private final FileService fileService;
 
+    // Ən yeni yaradılan layihə əvvəl göstərilir.
+    // Mövcud layihələrin created_at tarixlərinə toxunulmur.
     @Override
     public List<ProjectResponseDTO> getProjectsByCategory(String categoryName) {
 
         List<Project> projects = projectRepository.findAll(
-                Sort.by(Sort.Direction.ASC, "id")
+                Sort.by(Sort.Order.desc("createdAt").nullsLast())
         );
 
         if (categoryName != null &&
@@ -41,30 +43,23 @@ public class ProjectServiceImpl implements ProjectService {
 
             projects = projects.stream()
                     .filter(project -> project.getCategory() != null &&
-                            (project.getCategory().getName()
-                                    .equalsIgnoreCase(categoryName) ||
-                                    (project.getCategory().getNameEn() != null &&
-                                            project.getCategory().getNameEn()
-                                                    .equalsIgnoreCase(categoryName))))
+                            (
+                                    project.getCategory().getName()
+                                            .equalsIgnoreCase(categoryName)
+                                            ||
+                                            (project.getCategory().getNameEn() != null &&
+                                                    project.getCategory().getNameEn()
+                                                            .equalsIgnoreCase(categoryName))
+                            ))
                     .collect(Collectors.toList());
         }
 
         return projects.stream()
-                .map(project -> new ProjectResponseDTO(
-                        project.getId(),
-                        project.getCategory() != null
-                                ? project.getCategory().getName() : "",
-                        project.getCategory() != null
-                                ? project.getCategory().getNameEn() : "",
-                        project.getTitle(),
-                        project.getTitleEn(),
-                        project.getDescription(),
-                        project.getDescriptionEn(),
-                        project.getImageUrl()
-                ))
+                .map(this::toProjectResponseDTO)
                 .collect(Collectors.toList());
     }
 
+    // Layihənin ətraflı məlumatlarını gətirir
     @Override
     public ProjectDetailResponseDTO getProjectById(Long id) {
 
@@ -88,10 +83,12 @@ public class ProjectServiceImpl implements ProjectService {
                 project.getMission(),
                 project.getMissionEn(),
                 project.getActivities(),
-                project.getActivitiesEn()
+                project.getActivitiesEn(),
+                project.getCreatedAt()
         );
     }
 
+    // Kateqoriyaları gətirir
     @Override
     public List<String> getAllCategories() {
 
@@ -108,6 +105,7 @@ public class ProjectServiceImpl implements ProjectService {
         return categoryNames;
     }
 
+    // Yeni layihə yaradır
     @Override
     public Project createProject(Project project, MultipartFile file) {
 
@@ -122,6 +120,10 @@ public class ProjectServiceImpl implements ProjectService {
             project.setCategory(category);
         }
 
+        // Tarixi client-dən qəbul etmirik.
+        // @PrePersist serverin cari tarixini yazacaq.
+        project.setCreatedAt(null);
+
         if (file != null && !file.isEmpty()) {
             String imageUrl = fileService.uploadFile(file);
             project.setImageUrl(imageUrl);
@@ -130,6 +132,7 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.save(project);
     }
 
+    // Layihəni yeniləyir
     @Override
     public Project updateProject(
             Long id,
@@ -174,9 +177,11 @@ public class ProjectServiceImpl implements ProjectService {
             existingProject.setCategory(category);
         }
 
+        // createdAt dəyişdirilmir, ilkin tarix qorunur.
         return projectRepository.save(existingProject);
     }
 
+    // Layihəni silir
     @Override
     public void deleteProject(Long id) {
 
@@ -187,26 +192,34 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.delete(project);
     }
 
+    // Bütün layihələri yaradılma tarixinə görə gətirir
     @Override
     public List<ProjectResponseDTO> getAllProjects() {
 
         List<Project> projects = projectRepository.findAll(
-                Sort.by(Sort.Direction.ASC, "id")
+                Sort.by(Sort.Order.desc("createdAt").nullsLast())
         );
 
         return projects.stream()
-                .map(project -> new ProjectResponseDTO(
-                        project.getId(),
-                        project.getCategory() != null
-                                ? project.getCategory().getName() : "",
-                        project.getCategory() != null
-                                ? project.getCategory().getNameEn() : "",
-                        project.getTitle(),
-                        project.getTitleEn(),
-                        project.getDescription(),
-                        project.getDescriptionEn(),
-                        project.getImageUrl()
-                ))
+                .map(this::toProjectResponseDTO)
                 .collect(Collectors.toList());
+    }
+
+    // DTO mapping təkrarlanmasın deyə ayrıca metod
+    private ProjectResponseDTO toProjectResponseDTO(Project project) {
+
+        return new ProjectResponseDTO(
+                project.getId(),
+                project.getCategory() != null
+                        ? project.getCategory().getName() : "",
+                project.getCategory() != null
+                        ? project.getCategory().getNameEn() : "",
+                project.getTitle(),
+                project.getTitleEn(),
+                project.getDescription(),
+                project.getDescriptionEn(),
+                project.getImageUrl(),
+                project.getCreatedAt()
+        );
     }
 }
