@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/partners")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class PartnerController {
 

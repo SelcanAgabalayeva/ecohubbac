@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/volunteers")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class VolunteerController {
 
     private final VolunteerService volunteerService;

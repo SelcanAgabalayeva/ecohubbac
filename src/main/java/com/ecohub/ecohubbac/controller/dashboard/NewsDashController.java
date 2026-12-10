@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/news")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class NewsDashController {
 

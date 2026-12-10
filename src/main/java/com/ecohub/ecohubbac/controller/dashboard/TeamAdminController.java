@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/teams")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class TeamAdminController {
 

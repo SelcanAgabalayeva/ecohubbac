@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/news-categories")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class NewsCategoryController {
 

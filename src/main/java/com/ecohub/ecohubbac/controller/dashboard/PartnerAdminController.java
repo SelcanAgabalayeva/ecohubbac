@@ -14,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/partners")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class PartnerAdminController {
 
