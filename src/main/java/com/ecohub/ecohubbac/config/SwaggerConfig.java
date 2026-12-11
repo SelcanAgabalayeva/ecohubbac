@@ -1,13 +1,14 @@
 package com.ecohub.ecohubbac.config;
 
-
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class SwaggerConfig {
@@ -21,6 +22,10 @@ public class SwaggerConfig {
                         .version("1.0")
                         .description("EcoHub platformasının backend API sənədləri")
                 )
+                .servers(List.of(
+                        new Server().url("https://ecohub.az").description("Production Server"),
+                        new Server().url("http://localhost:8080").description("Local Server")
+                ))
                 .addSecurityItem(
                         new SecurityRequirement()
                                 .addList("Bearer Authentication")
